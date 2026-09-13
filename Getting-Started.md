@@ -1,45 +1,39 @@
 # Getting Started
 
-## Install
+## Installation
 
 ```bash
 dotnet add package MarcusMedina.Units.Energy
 ```
 
-**Requirements:** .NET 10.0+, C# 14.0+
+Targets `net10.0` (C# 14.0).
 
-## Philosophy
-
-Every energy value is represented by the `Energy` struct, which always stores its magnitude internally in joules. You never work with a raw `double` and hope you remember which unit it was in — instead, you create an `Energy` from whichever unit fits the problem, and read it back out in whichever unit you need.
-
-Creation and conversion are always separate extension methods:
-
-- Creation: `500.Kilocalories()` → returns an `Energy`
-- Conversion: `energy.ToKilojoules()` → returns a `double`
-
-Because both directions go through joules as the common base, you can freely mix units from different families (metric, scientific, US customary) in the same expression — arithmetic and comparisons just work.
-
-## First example
+## Your first conversion
 
 ```csharp
 using MarcusMedina.Units.Energy.Metric;
 using MarcusMedina.Units.Energy.Scientific;
-using MarcusMedina.Units.Energy.US;
 
 // Create an Energy from any supported unit
 Energy meal   = 650.Kilocalories();
 Energy photon = 2.5.Electronvolts();
-Energy heater = 1.BTUs();
 
 // Convert to whatever unit you need
-double kilojoules = meal.ToKilojoules();     // ≈ 2721
+double kilojoules = meal.ToKilojoules();     // ≈ 2719.6
 double joules     = photon.ToJoules();       // ≈ 4.0e-19
 
-// Arithmetic works directly on Energy values, mixing unit families freely
-Energy total = meal + 1.Kilojoules() + heater;
+// Arithmetic works directly on Energy values
+Energy total = meal + 1.Kilojoules();
 
 // Comparisons
 bool bigger = meal > photon;
 ```
 
-From here, see [[API Reference]] for the full list of supported units per namespace.
+## The core idea
+
+`Energy` is a readonly struct that always stores its value internally as joules. Every unit family — metric (including electrical watt-hour units), scientific (electronvolts, ergs, calories, TNT equivalent), and US customary (BTU, foot-pound, therm) — is just a pair of extension methods: one that creates an `Energy` by converting a raw number into joules, and one (`To...()`) that converts back out. Because every `Energy` shares the same internal representation, you can freely mix a chemistry-textbook kilocalorie with a physics-textbook electronvolt in the same expression without ever risking a unit mismatch.
+
+## Next steps
+
+- [API Overview](API-Overview) for the full list of unit extension methods and conversion factors
+- [Advanced Usage](Advanced-Usage) for operators, comparisons, and formatting
